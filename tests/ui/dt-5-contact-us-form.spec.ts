@@ -9,7 +9,7 @@ import fs from 'fs';
 import os from 'os';
 
 test.describe('DT-5 Contact Us', () => {
-  test('form is visible on /contact_us @priority:medium @type:smoke', async ({ page }) => {
+  test('Given a visitor on /contact_us, when the page loads, then the name, email, subject, and message fields should all be visible @priority:medium @type:smoke', async ({ page }) => {
     await page.goto('/contact_us');
 
     await expect(page.getByRole('heading', { name: 'Get In Touch' })).toBeVisible();
@@ -19,7 +19,7 @@ test.describe('DT-5 Contact Us', () => {
     await expect(page.locator('[data-qa="message"]')).toBeVisible();
   });
 
-  test('submitting the form shows success message @priority:high @type:functional', async ({ page }) => {
+  test('Given valid contact-form data, when the form is submitted and the confirmation dialog is accepted, then "Success! Your details have been submitted successfully." should be shown @priority:high @type:functional', async ({ page }) => {
     page.once('dialog', (d) => d.accept());
 
     await page.goto('/contact_us');
@@ -34,7 +34,7 @@ test.describe('DT-5 Contact Us', () => {
     ).toBeVisible();
   });
 
-  test('Home button returns user to homepage after submission @priority:medium @type:regression', async ({ page }) => {
+  test('Given the contact form was submitted successfully, when the Home button is clicked, then the user should be redirected to the homepage and the slider should be visible @priority:medium @type:regression', async ({ page }) => {
     page.once('dialog', (d) => d.accept());
 
     await page.goto('/contact_us');
@@ -51,7 +51,7 @@ test.describe('DT-5 Contact Us', () => {
     await expect(page.locator('#slider')).toBeVisible();
   });
 
-  test('form accepts an optional file attachment @priority:low @type:regression', async ({ page }) => {
+  test('Given a contact form with a file attachment, when the form is submitted, then the success message should be shown @priority:low @type:regression', async ({ page }) => {
     page.once('dialog', (d) => d.accept());
 
     // Create a tiny temp file so we don't depend on fixtures on disk

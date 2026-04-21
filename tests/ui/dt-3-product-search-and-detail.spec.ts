@@ -6,7 +6,7 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('DT-3 Product Search', () => {
-  test('products page lists all products with name and price @priority:high @type:smoke', async ({ page }) => {
+  test('Given a visitor on /products, when the page loads, then every product card should display a name and a dollar price @priority:high @type:smoke', async ({ page }) => {
     await page.goto('/products');
 
     await expect(page.getByRole('heading', { name: 'All Products' })).toBeVisible();
@@ -19,7 +19,7 @@ test.describe('DT-3 Product Search', () => {
     await expect(cards.first().locator('.productinfo h2')).toContainText('$');
   });
 
-  test('keyword search returns only matching products @priority:critical @type:functional', async ({ page }) => {
+  test('Given a visitor on /products, when "top" is submitted in the search box, then only products whose names contain "top" (case-insensitive) should be shown under Searched Products @priority:critical @type:functional', async ({ page }) => {
     await page.goto('/products');
 
     await page.locator('#search_product').fill('top');
@@ -38,7 +38,7 @@ test.describe('DT-3 Product Search', () => {
     }
   });
 
-  test('product detail page shows all required fields @priority:critical @type:functional', async ({ page }) => {
+  test('Given a visitor clicks View Product, when the detail page loads, then name, category, price, availability, condition, and brand should all be visible @priority:critical @type:functional', async ({ page }) => {
     await page.goto('/products');
 
     await page.locator('.features_items .product-image-wrapper').first()
@@ -54,7 +54,7 @@ test.describe('DT-3 Product Search', () => {
     await expect(info.getByText(/Brand:/)).toBeVisible();
   });
 
-  test('empty search shows results section (all products) @priority:medium @type:regression', async ({ page }) => {
+  test('Given a visitor on /products, when the search is submitted with an empty term, then the full product grid should remain populated @priority:medium @type:regression', async ({ page }) => {
     await page.goto('/products');
 
     await page.locator('#search_product').fill('');

@@ -10,7 +10,7 @@ import { buildUser, uniqueEmail } from '../helpers/user';
 import { signupViaUI, deleteCurrentAccount } from '../helpers/signup';
 
 test.describe('DT-1 Registration', () => {
-  test('signup form is visible on /login @priority:high @type:smoke', async ({ page }) => {
+  test('Given a visitor on /login, when the page loads, then the signup form fields (heading, name, email) should be visible @priority:high @type:smoke', async ({ page }) => {
     await page.goto('/login');
 
     await expect(page.getByRole('heading', { name: 'New User Signup!' })).toBeVisible();
@@ -18,7 +18,7 @@ test.describe('DT-1 Registration', () => {
     await expect(page.locator('[data-qa="signup-email"]')).toBeVisible();
   });
 
-  test('full registration form appears after submitting name + email @priority:high @type:functional', async ({ page }) => {
+  test('Given a unique name and email, when the initial signup form is submitted, then the full account-details form (password, first name, address) should be shown @priority:high @type:functional', async ({ page }) => {
     await page.goto('/login');
     await page.locator('[data-qa="signup-name"]').fill('Otis Tester');
     await page.locator('[data-qa="signup-email"]').fill(uniqueEmail());
@@ -30,7 +30,7 @@ test.describe('DT-1 Registration', () => {
     await expect(page.locator('[data-qa="address"]')).toBeVisible();
   });
 
-  test('register, see ACCOUNT CREATED, login state, then delete @priority:critical @type:smoke', async ({ page }) => {
+  test('Given a new user completes the signup flow, when the account is created, then "Logged in as <user>" should be shown and the account can be deleted @priority:critical @type:smoke', async ({ page }) => {
     const user = buildUser();
 
     await signupViaUI(page, user);
@@ -41,7 +41,7 @@ test.describe('DT-1 Registration', () => {
     await deleteCurrentAccount(page);
   });
 
-  test('duplicate email shows inline error @priority:high @type:functional', async ({ page }) => {
+  test('Given an email already has an account, when signup is attempted with the same email, then "Email Address already exist!" error should be shown @priority:high @type:functional', async ({ page }) => {
     const user = buildUser();
     // First registration — seed the duplicate
     await signupViaUI(page, user);

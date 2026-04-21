@@ -8,7 +8,7 @@ import { API_PATHS, expectAE, parseAEBody } from '../helpers/api';
 
 test.describe('DT-7 Search Products API', () => {
   for (const keyword of ['top', 'tshirt', 'jean']) {
-    test(`POST /searchProduct returns results for "${keyword}" @priority:high @type:functional`, async ({ request }) => {
+    test(`Given the /searchProduct endpoint, when POST is called with search_product="${keyword}", then responseCode 200 with a non-empty products[] (each having id, name, price, category, brand) should be returned @priority:high @type:functional`, async ({ request }) => {
       const res = await request.post(API_PATHS.searchProduct, {
         form: { search_product: keyword },
       });
@@ -27,7 +27,7 @@ test.describe('DT-7 Search Products API', () => {
     });
   }
 
-  test('POST without search_product param returns 400 @priority:high @type:regression', async ({ request }) => {
+  test('Given the /searchProduct endpoint, when POST is called without the search_product field, then responseCode 400 with "search_product parameter is missing" should be returned @priority:high @type:regression', async ({ request }) => {
     const res = await request.post(API_PATHS.searchProduct);
     const body = await parseAEBody(res);
 
@@ -35,7 +35,7 @@ test.describe('DT-7 Search Products API', () => {
     expect(body.message).toContain('search_product parameter is missing');
   });
 
-  test('search is case-insensitive (TOP === top) @priority:medium @type:functional', async ({ request }) => {
+  test('Given the /searchProduct endpoint, when POSTed with "top" and "TOP", then both responses should return identical product id sets @priority:medium @type:functional', async ({ request }) => {
     const lower = await request.post(API_PATHS.searchProduct, { form: { search_product: 'top' } });
     const upper = await request.post(API_PATHS.searchProduct, { form: { search_product: 'TOP' } });
 

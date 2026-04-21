@@ -10,7 +10,7 @@ import { buildUser } from '../helpers/user';
 import { signupViaUI, deleteCurrentAccount } from '../helpers/signup';
 
 test.describe('DT-4 Cart & Checkout', () => {
-  test('add to cart modal appears and navigates to view cart @priority:high @type:functional', async ({ page }) => {
+  test('Given a visitor on /products, when a product is added to cart, then the "Added!" modal should appear and View Cart should open /view_cart with the item row present @priority:high @type:functional', async ({ page }) => {
     await page.goto('/products');
 
     await page.locator('.features_items .product-image-wrapper').first().hover();
@@ -25,7 +25,7 @@ test.describe('DT-4 Cart & Checkout', () => {
     await expect(page.locator('#cart_info_table tbody tr').first()).toBeVisible();
   });
 
-  test('cart shows name, price, qty, total per item @priority:high @type:functional', async ({ page }) => {
+  test('Given a product was added to the cart, when /view_cart is opened, then the row should show description, dollar price, quantity, and dollar total @priority:high @type:functional', async ({ page }) => {
     await page.goto('/products');
     await page.locator('.features_items .product-image-wrapper').first().hover();
     await page.locator('.features_items .product-image-wrapper').first()
@@ -39,7 +39,7 @@ test.describe('DT-4 Cart & Checkout', () => {
     await expect(row.locator('.cart_total_price')).toContainText('$');
   });
 
-  test('full checkout flow places an order and empties the cart @priority:critical @type:smoke', async ({ page }) => {
+  test('Given a signed-up user with a product in cart, when the full checkout + payment flow is completed, then an order-placed confirmation should be shown and the cart should be empty afterwards @priority:critical @type:smoke', async ({ page }) => {
     const user = buildUser();
     await signupViaUI(page, user);
     await page.locator('[data-qa="continue-button"]').click();

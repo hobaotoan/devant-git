@@ -24,21 +24,21 @@ test.afterAll(async ({ request }) => {
 });
 
 test.describe('DT-8 Verify Login API', () => {
-  test('valid email + password → 200 "User exists!" @priority:critical @type:smoke', async ({ request }) => {
+  test('Given a seeded account, when /verifyLogin is POSTed with its email and password, then responseCode 200 "User exists!" should be returned @priority:critical @type:smoke', async ({ request }) => {
     const res = await request.post(API_PATHS.verifyLogin, {
       form: { email: seeded.email, password: seeded.password },
     });
     await expectAE(res, 200, 'User exists');
   });
 
-  test('invalid email/password → 404 "User not found!" @priority:high @type:functional', async ({ request }) => {
+  test('Given /verifyLogin, when POSTed with a non-existent email and wrong password, then responseCode 404 "User not found!" should be returned @priority:high @type:functional', async ({ request }) => {
     const res = await request.post(API_PATHS.verifyLogin, {
       form: { email: 'nope-' + Date.now() + '@example.com', password: 'WrongPass!' },
     });
     await expectAE(res, 404, 'User not found');
   });
 
-  test('missing email param → 400 @priority:high @type:regression', async ({ request }) => {
+  test('Given /verifyLogin, when POSTed without the email field, then responseCode 400 with "email or password parameter is missing" should be returned @priority:high @type:regression', async ({ request }) => {
     const res = await request.post(API_PATHS.verifyLogin, {
       form: { password: 'whatever' },
     });
@@ -47,14 +47,14 @@ test.describe('DT-8 Verify Login API', () => {
     expect(body.message).toContain('email or password parameter is missing');
   });
 
-  test('DELETE /verifyLogin → 405 unsupported @priority:medium @type:regression', async ({ request }) => {
+  test('Given /verifyLogin, when DELETE is called, then responseCode 405 with "method is not supported" should be returned @priority:medium @type:regression', async ({ request }) => {
     const res = await request.delete(API_PATHS.verifyLogin);
     const body = await parseAEBody(res);
     expect(body.responseCode).toBe(405);
     expect(body.message).toContain('This request method is not supported');
   });
 
-  test('response body is consistent JSON shape across scenarios @priority:low @type:regression', async ({ request }) => {
+  test('Given /verifyLogin is called with valid, invalid, and missing-email payloads, when bodies are compared, then every response should contain numeric responseCode and string message fields @priority:low @type:regression', async ({ request }) => {
     const valid = await parseAEBody(
       await request.post(API_PATHS.verifyLogin, { form: { email: seeded.email, password: seeded.password } }),
     );

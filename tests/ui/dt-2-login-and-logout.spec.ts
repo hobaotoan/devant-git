@@ -10,7 +10,7 @@ import { buildUser } from '../helpers/user';
 import { signupViaUI, deleteCurrentAccount } from '../helpers/signup';
 
 test.describe('DT-2 Login / Logout', () => {
-  test('valid credentials log the user in @priority:critical @type:smoke', async ({ page }) => {
+  test('Given a registered user, when valid credentials are submitted on /login, then the homepage should show "Logged in as <user>" @priority:critical @type:smoke', async ({ page }) => {
     const user = buildUser();
     await signupViaUI(page, user);
     await page.locator('[data-qa="continue-button"]').click();
@@ -27,7 +27,7 @@ test.describe('DT-2 Login / Logout', () => {
     await deleteCurrentAccount(page);
   });
 
-  test('invalid credentials show inline error @priority:high @type:functional', async ({ page }) => {
+  test('Given the login form, when invalid credentials are submitted, then "Your email or password is incorrect!" should be shown and no Logout link should appear @priority:high @type:functional', async ({ page }) => {
     await page.goto('/login');
     await page.locator('[data-qa="login-email"]').fill('does-not-exist@example.com');
     await page.locator('[data-qa="login-password"]').fill('WrongPass!123');
@@ -37,7 +37,7 @@ test.describe('DT-2 Login / Logout', () => {
     await expect(page.getByRole('link', { name: ' Logout' })).toHaveCount(0);
   });
 
-  test('logout ends the session and redirects to /login @priority:high @type:smoke', async ({ page }) => {
+  test('Given a logged-in user, when Logout is clicked, then the user should be redirected to /login and the Login heading should be visible @priority:high @type:smoke', async ({ page }) => {
     const user = buildUser();
     await signupViaUI(page, user);
     await page.locator('[data-qa="continue-button"]').click();
@@ -54,7 +54,7 @@ test.describe('DT-2 Login / Logout', () => {
     await deleteCurrentAccount(page);
   });
 
-  test('session is not restored after logout by navigating back @priority:medium @type:regression', async ({ page, context }) => {
+  test('Given a user who just logged out, when a fresh tab opens the homepage, then no active session should remain (Signup/Login link visible, no "Logged in as") @priority:medium @type:regression', async ({ page, context }) => {
     const user = buildUser();
     await signupViaUI(page, user);
     await page.locator('[data-qa="continue-button"]').click();

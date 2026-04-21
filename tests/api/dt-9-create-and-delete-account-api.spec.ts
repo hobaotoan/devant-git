@@ -8,7 +8,7 @@ import { API_PATHS, expectAE, parseAEBody } from '../helpers/api';
 import { buildUser } from '../helpers/user';
 
 test.describe('DT-9 Create & Delete Account API', () => {
-  test('createAccount → 201, deleteAccount → 200, verifyLogin after delete → 404 @priority:critical @type:smoke', async ({ request }) => {
+  test('Given a unique user payload, when /createAccount → /verifyLogin → /deleteAccount → /verifyLogin are chained, then responseCodes should be 201 → 200 → 200 → 404 in order @priority:critical @type:smoke', async ({ request }) => {
     const user = buildUser();
 
     // CREATE
@@ -36,7 +36,7 @@ test.describe('DT-9 Create & Delete Account API', () => {
     await expectAE(loginAgain, 404, 'User not found');
   });
 
-  test('createAccount with duplicate email is rejected @priority:high @type:functional', async ({ request }) => {
+  test('Given an email already has an account, when /createAccount is called again with the same email, then a non-201 responseCode with an "exist" message should be returned @priority:high @type:functional', async ({ request }) => {
     const user = buildUser();
 
     // First create succeeds

@@ -27,7 +27,7 @@ test.afterAll(async ({ request }) => {
 });
 
 test.describe('DT-10 Update / Get User API', () => {
-  test('PUT /updateAccount returns 200 "User updated!" @priority:critical @type:smoke', async ({ request }) => {
+  test('Given a seeded account, when /updateAccount is PUT with new firstname and lastname, then responseCode 200 "User updated!" should be returned @priority:critical @type:smoke', async ({ request }) => {
     const updated = { ...seeded, firstname: 'UpdatedFirst', lastname: 'UpdatedLast' };
     const res = await request.put(API_PATHS.updateAccount, {
       form: updated as unknown as Record<string, string>,
@@ -35,7 +35,7 @@ test.describe('DT-10 Update / Get User API', () => {
     await expectAE(res, 200, 'User updated');
   });
 
-  test('GET /getUserDetailByEmail returns the user object @priority:high @type:functional', async ({ request }) => {
+  test('Given a seeded account, when /getUserDetailByEmail is GET with its email, then responseCode 200 and a user object with email, first_name, last_name, address1 should be returned @priority:high @type:functional', async ({ request }) => {
     const res = await request.get(`${API_PATHS.getUserDetailByEmail}?email=${encodeURIComponent(seeded.email)}`);
     const body = await expectAE(res, 200);
 
@@ -46,7 +46,7 @@ test.describe('DT-10 Update / Get User API', () => {
     expect(body.user).toHaveProperty('address1');
   });
 
-  test('PUT updates are reflected in subsequent GET @priority:critical @type:functional', async ({ request }) => {
+  test('Given /updateAccount changed the firstname, when /getUserDetailByEmail is GET next, then the returned user.first_name should equal the updated value @priority:critical @type:functional', async ({ request }) => {
     const newFirst = 'Otis_' + Date.now();
     const updated = { ...seeded, firstname: newFirst };
 
@@ -61,7 +61,7 @@ test.describe('DT-10 Update / Get User API', () => {
     expect(body.user!.first_name).toBe(newFirst);
   });
 
-  test('GET with non-existent email returns error @priority:high @type:regression', async ({ request }) => {
+  test('Given /getUserDetailByEmail, when GET is called with an email that does not exist, then responseCode should be one of 404/400/500 (AE is inconsistent) @priority:high @type:regression', async ({ request }) => {
     const res = await request.get(
       `${API_PATHS.getUserDetailByEmail}?email=nope-${Date.now()}@example.com`,
     );
@@ -70,7 +70,7 @@ test.describe('DT-10 Update / Get User API', () => {
     expect([404, 400, 500]).toContain(body.responseCode);
   });
 
-  test('GET without email param returns 400 @priority:medium @type:regression', async ({ request }) => {
+  test('Given /getUserDetailByEmail, when GET is called without the email query param, then responseCode 400 with a message mentioning "email" should be returned @priority:medium @type:regression', async ({ request }) => {
     const res = await request.get(API_PATHS.getUserDetailByEmail);
     const body = await parseAEBody(res);
     expect(body.responseCode).toBe(400);
